@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page not found — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="container section error-page">
+    <h1>404</h1>
+    <h2>{{ message or "We couldn't find that page." }}</h2>
+    <p>The link may be broken, or the page may have moved. You can head back to the homepage or browse our books.</p>
+    <div class="hero-actions">
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">Go home</a>
+        <a href="{{ url_for('books') }}" class="btn btn-outline btn-lg">Browse books</a>
+    </div>
+</section>
+{% endblock %}

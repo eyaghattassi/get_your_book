@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Suggest a book — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Suggest a book</h1>
+        <p>Can't find what you're looking for? Tell us what to add — the librarians review every suggestion.</p>
+    </div>
+</section>
+
+<section class="container section">
+    <div class="suggest-grid">
+        <form class="form-card" method="post" action="{{ url_for('suggest_book') }}">
+            <div class="form-row">
+                <label>
+                    Title<span class="req">*</span>
+                    <input type="text" name="title" required>
+                </label>
+                <label>
+                    Author<span class="req">*</span>
+                    <input type="text" name="author" required>
+                </label>
+            </div>
+            <div class="form-row">
+                <label>
+                    Genre
+                    <input type="text" name="genre" placeholder="e.g. Mystery, Romance, Science Fiction">
+                </label>
+                <label>
+                    Cover image (optional)
+                    <input type="text" name="cover_image" placeholder="https://covers.openlibrary.org/...">
+                </label>
+            </div>
+            <div class="form-row">
+                <label>
+                    Read online URL (optional)
+                    <input type="url" name="read_url" placeholder="https://www.gutenberg.org/...">
+                </label>
+                <label>
+                    Audiobook URL (optional)
+                    <input type="url" name="listen_url" placeholder="https://librivox.org/...">
+                </label>
+            </div>
+            <label>
+                PDF URL (optional)
+                <input type="url" name="pdf_url" placeholder="https://example.com/book.pdf">
+            </label>
+            <label>
+                Description
+                <textarea name="description" rows="4" placeholder="A short blurb so others know what it's about."></textarea>
+            </label>
+            <label>
+                Why should we add it?
+                <textarea name="reason" rows="3" placeholder="Tell us why this book would be a great addition."></textarea>
+            </label>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-lg" type="submit">Send suggestion</button>
+                <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+            </div>
+        </form>
+
+        <aside class="info-card">
+            <h3>How it works</h3>
+            <ol class="bullet-list">
+                <li>Fill in the title and author — everything else is optional.</li>
+                <li>Your suggestion goes to our admins for review.</li>
+                <li>You'll see the status (<em>pending</em>, <em>approved</em>, <em>rejected</em>) on your dashboard.</li>
+                <li>If approved, the book is added to the catalogue and you can borrow it.</li>
+            </ol>
+            <p class="muted small">Tip: covers from <a href="https://openlibrary.org/" target="_blank" rel="noopener">openlibrary.org</a>, full texts from <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project&nbsp;Gutenberg</a>, and free audiobooks from <a href="https://librivox.org/" target="_blank" rel="noopener">LibriVox</a> all work great.</p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

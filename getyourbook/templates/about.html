@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}About — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>About Get Your Book</h1>
+        <p>An online library built for readers who love discovering new stories.</p>
+    </div>
+</section>
+
+<section class="container section about-grid">
+    <article>
+        <h2>Who we are</h2>
+        <p>Get Your Book is an online library that offers a wide selection of books across every genre. Browse our catalogue, borrow what catches your eye, and keep your reading journey in one place.</p>
+        <p>Our collection of bookshelves is designed to balance aesthetics and function — we want your reading space to be as inspiring as the books on it.</p>
+    </article>
+    <article>
+        <h2>What you can do</h2>
+        <ul class="bullet-list">
+            <li>Browse and search a catalogue of curated titles.</li>
+            <li>Borrow books online for up to 14 days.</li>
+            <li>Save books to a personal favourites list.</li>
+            <li>Track your borrowing history at any time.</li>
+            <li>Buy paperback copies if you'd like to keep them.</li>
+        </ul>
+    </article>
+</section>
+
+<section class="section section-muted">
+    <div class="container cta-inner">
+        <div>
+            <h2>Ready to start reading?</h2>
+            <p>Create a free account and borrow your first book in seconds.</p>
+        </div>
+        {% if current_user %}
+            <a href="{{ url_for('books') }}" class="btn btn-primary btn-lg">Browse books</a>
+        {% else %}
+            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Create an account</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

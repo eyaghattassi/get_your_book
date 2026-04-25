@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Books — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container head-with-action">
+        <div>
+            <h1>Our catalogue</h1>
+            <p>Search by title or author, filter by genre, and find your next read.</p>
+        </div>
+        {% if current_user %}
+            <a href="{{ url_for('suggest_book') }}" class="btn btn-outline">+ Suggest a book</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="container section">
+    <form class="filter-bar" method="get" action="{{ url_for('books') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by title or author...">
+        <select name="genre">
+            <option value="">All genres</option>
+            {% for genre in genres %}
+                <option value="{{ genre }}" {% if active_genre == genre %}selected{% endif %}>{{ genre }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort">
+            <option value="title" {% if sort=='title' %}selected{% endif %}>Title (A→Z)</option>
+            <option value="author" {% if sort=='author' %}selected{% endif %}>Author (A→Z)</option>
+            <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+            <option value="price_low" {% if sort=='price_low' %}selected{% endif %}>Price: low to high</option>
+            <option value="price_high" {% if sort=='price_high' %}selected{% endif %}>Price: high to low</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Apply</button>
+        {% if q or active_genre %}
+            <a class="btn btn-ghost" href="{{ url_for('books') }}">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if books %}
+        <p class="muted">Showing {{ books|length }} book{{ 's' if books|length != 1 else '' }}.</p>
+        <div class="book-grid">
+            {% for book in books %}
+                {% include "_book_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No books match your search.</h3>
+            <p>Try a different keyword or clear the filters — or suggest the book and we'll add it.</p>
+            <div class="hero-actions" style="justify-content:center;">
+                <a class="btn btn-primary" href="{{ url_for('books') }}">Reset filters</a>
+                {% if current_user %}
+                    <a class="btn btn-outline" href="{{ url_for('suggest_book', title=q) }}">Suggest a book</a>
+                {% else %}
+                    <a class="btn btn-outline" href="{{ url_for('login', next=url_for('suggest_book')) }}">Log in to suggest</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

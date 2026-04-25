@@ -1,0 +1,11 @@
+<div class="cover-fallback">
+    <span class="cover-fallback-title">{{ book.title }}</span>
+    <span class="cover-fallback-author">{{ book.author }}</span>
+</div>
+{% if book.cover_image %}
+    <img class="cover-img"
+         src="{{ book.cover_image|cover_url }}"
+         alt="{{ book.title }} cover"
+         loading="lazy"
+         onerror="this.parentElement.classList.add('cover-broken'); this.remove();">
+{% endif %}

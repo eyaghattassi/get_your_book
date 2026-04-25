@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Review suggestions — Admin{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Book suggestions</h1>
+        <p>Approve community picks to publish them, or reject them with a note.</p>
+    </div>
+</section>
+
+<section class="container section">
+    {% set active = 'suggestions' %}
+    {% include "_admin_nav.html" %}
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>
+            {% if status_filter == 'all' %}All suggestions
+            {% elif status_filter == 'pending' %}Pending suggestions
+            {% elif status_filter == 'approved' %}Approved suggestions
+            {% else %}Rejected suggestions
+            {% endif %}
+            <span class="muted small">({{ suggestions|length }})</span>
+        </h2>
+    </div>
+
+    <div class="status-filter" role="tablist">
+        {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')] %}
+            <a class="status-pill {% if status_filter == key %}is-active{% endif %}"
+               href="{{ url_for('admin_suggestions', status=key) }}">
+                {{ label }}{% if key == 'pending' and stats.pending_suggestions %}
+                    <span class="status-pill-count">{{ stats.pending_suggestions }}</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if suggestions %}
+        <div class="suggestion-list">
+            {% for s in suggestions %}
+                <article class="suggestion-card status-{{ s.status }}">
+                    <header class="suggestion-head">
+                        <div>
+                            <h3>{{ s.title }}</h3>
+                            <p class="muted">by {{ s.author }}{% if s.genre %} · <span class="book-genre">{{ s.genre }}</span>{% endif %}</p>
+                        </div>
+                        <div class="suggestion-meta">
+                            {% if s.status == 'pending' %}
+                                <span class="badge badge-info">Pending</span>
+                            {% elif s.status == 'approved' %}
+                                <span class="badge badge-success">&#10003; Approved</span>
+                            {% else %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                            <div class="muted small">By <strong>{{ s.suggested_by or 'deleted user' }}</strong> on {{ s.created_at[:10] }}</div>
+                        </div>
+                    </header>
+
+                    <div class="suggestion-cover cover-frame">
+                        {% set book = s %}
+                        {% include "_cover.html" %}
+                    </div>
+
+                    {% if s.description %}<p class="muted">{{ s.description }}</p>{% endif %}
+                    {% if s.reason %}<p><strong>Why:</strong> {{ s.reason }}</p>{% endif %}
+
+                    <div class="suggestion-links muted small">
+                        {% if s.read_url %}<a href="{{ s.read_url }}" target="_blank" rel="noopener">Read link</a>{% endif %}
+                        {% if s.pdf_url %}{% if s.read_url %} · {% endif %}<a href="{{ s.pdf_url }}" target="_blank" rel="noopener">PDF link</a>{% endif %}
+                        {% if s.listen_url %}{% if s.read_url or s.pdf_url %} · {% endif %}<a href="{{ s.listen_url }}" target="_blank" rel="noopener">Audiobook link</a>{% endif %}
+                    </div>
+
+                    {% if s.status == 'pending' %}
+                        <form class="suggestion-actions" method="post" action="{{ url_for('admin_suggestion_approve', suggestion_id=s.id) }}">
+                            <label class="inline-field">Copies <input type="number" name="total_copies" min="0" value="3" style="width:70px"></label>
+                            <label class="inline-field">Price $ <input type="number" name="price" min="0" step="0.01" value="0.00" style="width:90px"></label>
+                            <input type="text" name="admin_note" placeholder="Note (optional)">
+                            <button class="btn btn-sm btn-primary" type="submit">Approve &amp; publish</button>
+                        </form>
+                        <form class="suggestion-actions" method="post" action="{{ url_for('admin_suggestion_reject', suggestion_id=s.id) }}">
+                            <input type="text" name="admin_note" placeholder="Reason (optional)">
+                            <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                        </form>
+                    {% else %}
+                        <div class="suggestion-actions">
+                            {% if s.created_book_id %}
+                                <a class="btn btn-sm btn-outline" href="{{ url_for('book_detail', book_id=s.created_book_id) }}">View published book</a>
+                            {% endif %}
+                            {% if s.admin_note %}<span class="muted small">Note: {{ s.admin_note }}</span>{% endif %}
+                            <form method="post" action="{{ url_for('admin_suggestion_delete', suggestion_id=s.id) }}" onsubmit="return confirm('Delete this suggestion record?');">
+                                <button class="btn btn-sm btn-ghost" type="submit">Remove from list</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">
+            {% if status_filter == 'pending' %}
+                No pending suggestions right now. Nice work!
+            {% elif status_filter == 'approved' %}
+                No approved suggestions yet.
+            {% elif status_filter == 'rejected' %}
+                No rejected suggestions.
+            {% else %}
+                No suggestions yet.
+            {% endif %}
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

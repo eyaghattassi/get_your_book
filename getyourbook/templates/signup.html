@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="muted">It only takes a minute. Borrow your first book right after.</p>
+        <form method="post" action="{{ url_for('signup') }}">
+            <label>
+                Username
+                <input type="text" name="username" required minlength="3" autofocus>
+            </label>
+            <label>
+                Email
+                <input type="email" name="email" required>
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" required minlength="6">
+            </label>
+            <label>
+                Confirm password
+                <input type="password" name="confirm" required minlength="6">
+            </label>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Sign up</button>
+        </form>
+        <div class="auth-extras">
+            <span>Already have an account? <a href="{{ url_for('login') }}">Log in</a></span>
+        </div>
+    </div>
+</section>
+{% endblock %}

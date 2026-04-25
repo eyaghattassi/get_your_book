@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Contact — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Contact us</h1>
+        <p>Questions, suggestions, or book recommendations? We'd love to hear from you.</p>
+    </div>
+</section>
+
+<section class="container section contact-grid">
+    <article class="contact-info">
+        <h2>Get in touch</h2>
+        <p>Tell us why you're reaching out and what you'd like to hear back about. We typically reply within two business days.</p>
+        <p><strong>Email:</strong> <a href="mailto:contact@getyourbook.com">contact@getyourbook.com</a></p>
+        <p><strong>Hours:</strong> Mon–Fri, 9:00 – 17:00</p>
+    </article>
+
+    <form class="form-card" method="post" action="{{ url_for('contact') }}">
+        <div class="form-row">
+            <label>
+                First name
+                <input type="text" name="first_name" required>
+            </label>
+            <label>
+                Last name
+                <input type="text" name="last_name" required>
+            </label>
+        </div>
+        <label>
+            Email
+            <input type="email" name="email" required>
+        </label>
+        <label class="check">
+            <input type="checkbox" name="subscribe">
+            Subscribe to our newsletter for new arrivals and deals
+        </label>
+        <label>
+            Message
+            <textarea name="message" rows="6" required></textarea>
+        </label>
+        <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+    </form>
+</section>
+{% endblock %}

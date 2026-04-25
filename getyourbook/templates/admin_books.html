@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Manage books — Admin{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Manage books</h1>
+        <p>Add, edit, or delete the titles in your catalogue.</p>
+    </div>
+</section>
+
+<section class="container section">
+    {% set active = 'books' %}
+    {% include "_admin_nav.html" %}
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>{{ stats.books }} book{{ '' if stats.books == 1 else 's' }} in the catalogue</h2>
+        <a href="{{ url_for('admin_book_new') }}" class="btn btn-primary">+ Add book</a>
+    </div>
+
+    <form class="admin-search" method="get" action="{{ url_for('admin_books') }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search by title, author, or genre">
+        <button class="btn btn-outline" type="submit">Search</button>
+        {% if q %}
+            <a class="btn btn-ghost" href="{{ url_for('admin_books') }}">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if books %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cover</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>Copies</th>
+                        <th>Price</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in books %}
+                    <tr>
+                        <td>{{ b.id }}</td>
+                        <td>
+                            <div class="admin-thumb cover-frame">
+                                {% set book = b %}
+                                {% include "_cover.html" %}
+                            </div>
+                        </td>
+                        <td><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td>
+                        <td>{{ b.author }}</td>
+                        <td>{{ b.genre }}</td>
+                        <td>{{ b.total_copies }}</td>
+                        <td>${{ '%.2f'|format(b.price) }}</td>
+                        <td class="row-actions">
+                            <a class="btn btn-sm btn-outline" href="{{ url_for('admin_book_edit', book_id=b.id) }}">Edit</a>
+                            <form method="post" action="{{ url_for('admin_book_delete', book_id=b.id) }}"
+                                  onsubmit="return confirm('Delete &quot;{{ b.title|e }}&quot;? This cannot be undone.');">
+                                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">
+            {% if q %}
+                No books match &quot;{{ q }}&quot;. <a href="{{ url_for('admin_books') }}">Clear the search</a>.
+            {% else %}
+                No books yet. <a href="{{ url_for('admin_book_new') }}">Add the first one</a>.
+            {% endif %}
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

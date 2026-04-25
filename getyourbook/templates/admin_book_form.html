@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit book' if book else 'Add book' }} — Admin{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>{{ 'Edit book' if book else 'Add a new book' }}</h1>
+        <p><a class="link" href="{{ url_for('admin_books') }}">&larr; Back to books</a></p>
+    </div>
+</section>
+
+<section class="container section">
+    <form class="form-card" method="post">
+        <label>
+            Title
+            <input type="text" name="title" value="{{ book.title if book else '' }}" required>
+        </label>
+        <div class="form-row">
+            <label>
+                Author
+                <input type="text" name="author" value="{{ book.author if book else '' }}" required>
+            </label>
+            <label>
+                Genre
+                <input type="text" name="genre" value="{{ book.genre if book else '' }}" required>
+            </label>
+        </div>
+        <div class="form-row">
+            <label>
+                Total copies
+                <input type="number" name="total_copies" min="0" value="{{ book.total_copies if book else 1 }}" required>
+            </label>
+            <label>
+                Price (USD)
+                <input type="number" step="0.01" min="0" name="price" value="{{ '%.2f'|format(book.price) if book else '0.00' }}" required>
+            </label>
+        </div>
+        <label>
+            Cover image
+            <input type="text" name="cover_image" value="{{ book.cover_image if book else '' }}"
+                   placeholder="A filename inside static/images/ OR a full https:// URL">
+        </label>
+        <div class="form-row">
+            <label>
+                Read online URL
+                <input type="url" name="read_url" value="{{ book.read_url if book and book.read_url else '' }}"
+                       placeholder="https://www.gutenberg.org/...">
+            </label>
+            <label>
+                Audiobook URL
+                <input type="url" name="listen_url" value="{{ book.listen_url if book and book.listen_url else '' }}"
+                       placeholder="https://librivox.org/...">
+            </label>
+        </div>
+        <label>
+            PDF URL
+            <input type="url" name="pdf_url" value="{{ book.pdf_url if book and book.pdf_url else '' }}"
+                   placeholder="https://example.com/the-book.pdf">
+        </label>
+        <label>
+            Description
+            <textarea name="description" rows="6">{{ book.description if book else '' }}</textarea>
+        </label>
+        <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit">
+                {{ 'Save changes' if book else 'Add book' }}
+            </button>
+            <a class="btn btn-ghost" href="{{ url_for('admin_books') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

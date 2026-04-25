@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="container section book-detail">
+    <a href="{{ url_for('books') }}" class="link back-link">&larr; Back to books</a>
+    <div class="book-detail-grid">
+        <div class="book-detail-cover cover-frame">
+            {% include "_cover.html" %}
+        </div>
+        <div class="book-detail-info">
+            <span class="book-genre">{{ book.genre }}</span>
+            <h1>{{ book.title }}</h1>
+            <p class="book-author">by {{ book.author }}</p>
+
+            <div class="status-badges">
+                {% if is_read %}<span class="badge badge-success">&#10003; You've read this</span>{% endif %}
+                {% if is_saved %}<span class="badge badge-warning">&#9733; Favorite</span>{% endif %}
+                {% if user_has_borrowed %}<span class="badge badge-info">Currently borrowed</span>{% endif %}
+            </div>
+
+            <p class="book-price big">${{ '%.2f'|format(book.price) }}</p>
+            <p class="availability {% if available > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                {% if available > 0 %}
+                    {{ available }} of {{ book.total_copies }} copies available
+                {% else %}
+                    All copies are currently borrowed
+                {% endif %}
+            </p>
+            <p class="description">{{ book.description }}</p>
+
+            <div class="book-actions">
+                {% if book.read_url %}
+                    <a href="{{ book.read_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+                        &#128214; Read online
+                    </a>
+                {% endif %}
+                {% if book.pdf_url %}
+                    <a href="{{ book.pdf_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-lg">
+                        &#128196; PDF
+                    </a>
+                {% endif %}
+                {% if book.listen_url %}
+                    <a href="{{ book.listen_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-lg">
+                        &#127911; Listen to audiobook
+                    </a>
+                {% endif %}
+
+                {% if current_user %}
+                    {% if user_has_borrowed %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Go to my library</a>
+                    {% elif available > 0 %}
+                        <form method="post" action="{{ url_for('borrow', book_id=book.id) }}">
+                            <button class="btn btn-ghost" type="submit">Borrow for 14 days</button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-ghost" disabled>Unavailable</button>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login', next=request.path) }}" class="btn btn-ghost">Log in to borrow</a>
+                {% endif %}
+            </div>
+
+            {% if current_user %}
+                <div class="user-actions">
+                    <form method="post" action="{{ url_for('save_book', book_id=book.id) }}">
+                        <button class="toggle-btn {% if is_saved %}active{% endif %}" type="submit">
+                            {% if is_saved %}&#9733; Remove from favorites{% else %}&#9734; Add to favorites{% endif %}
+                        </button>
+                    </form>
+                    <form method="post" action="{{ url_for('mark_read', book_id=book.id) }}">
+                        <button class="toggle-btn {% if is_read %}active{% endif %}" type="submit">
+                            {% if is_read %}&#10003; Marked as read{% else %}&#9711; Mark as read{% endif %}
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="muted small">
+                    <a href="{{ url_for('login', next=request.path) }}">Log in</a>
+                    to save this book to your favorites or mark it as read.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="container section comments-section" id="reviews">
+    <div class="section-head">
+        <h2>Reader reviews
+            <span class="muted">({{ comment_count }})</span>
+        </h2>
+    </div>
+
+    {% if current_user %}
+        <form class="comment-form" method="post"
+              action="{{ url_for('post_comment', book_id=book.id) }}">
+            <label for="new-comment-body" class="visually-hidden">Your review</label>
+            <textarea id="new-comment-body" name="body" rows="3"
+                      maxlength="{{ comment_max_len }}"
+                      placeholder="Share your honest opinion about this book..." required></textarea>
+            <div class="comment-form-actions">
+                <span class="muted small">Be respectful — admins can remove anything unkind.</span>
+                <button class="btn btn-primary btn-sm" type="submit">Post review</button>
+            </div>
+        </form>
+    {% else %}
+        <p class="muted">
+            <a href="{{ url_for('login', next=request.path) }}">Log in</a>
+            to share your opinion on this book or reply to other readers.
+        </p>
+    {% endif %}
+
+    {% if parent_comments %}
+        <ol class="comment-list">
+            {% for c in parent_comments %}
+                {% set replies = replies_by_parent.get(c.id, []) %}
+                <li class="comment {% if c.deleted %}is-deleted{% endif %}" id="comment-{{ c.id }}">
+                    <header class="comment-head">
+                        <strong class="comment-author">
+                            {{ c.author or 'Deleted user' }}
+                            {% if c.author_is_admin %}<span class="badge badge-info small">admin</span>{% endif %}
+                        </strong>
+                        <span class="muted small comment-date">{{ c.created_at[:16] }}</span>
+                    </header>
+                    {% if c.deleted %}
+                        <p class="comment-body deleted">
+                            <em>
+                                {% if c.deleted_by_admin and c.deleted_by != c.user_id %}
+                                    [removed by an admin]
+                                {% else %}
+                                    [removed by the author]
+                                {% endif %}
+                            </em>
+                        </p>
+                    {% else %}
+                        <p class="comment-body">{{ c.body }}</p>
+                    {% endif %}
+
+                    <div class="comment-actions">
+                        {% if current_user and not c.deleted %}
+                            <details class="reply-toggle">
+                                <summary>Reply</summary>
+                                <form class="comment-form reply-form" method="post"
+                                      action="{{ url_for('post_comment', book_id=book.id) }}">
+                                    <input type="hidden" name="parent_id" value="{{ c.id }}">
+                                    <label for="reply-{{ c.id }}-body" class="visually-hidden">Reply</label>
+                                    <textarea id="reply-{{ c.id }}-body" name="body" rows="2"
+                                              maxlength="{{ comment_max_len }}"
+                                              placeholder="Write a reply to {{ c.author or 'this reader' }}..."
+                                              required></textarea>
+                                    <button class="btn btn-primary btn-sm" type="submit">Post reply</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                        {% if current_user and not c.deleted and (current_user.is_admin or current_user.id == c.user_id) %}
+                            <form method="post" class="inline-delete"
+                                  action="{{ url_for('delete_comment', comment_id=c.id) }}"
+                                  onsubmit="return confirm('Delete this comment?');">
+                                <button type="submit" class="btn btn-sm btn-ghost btn-danger-text">
+                                    {% if current_user.is_admin and current_user.id != c.user_id %}
+                                        Delete (admin)
+                                    {% else %}
+                                        Delete
+                                    {% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    {% if replies %}
+                        <ol class="comment-replies">
+                            {% for r in replies %}
+                                <li class="comment reply {% if r.deleted %}is-deleted{% endif %}"
+                                    id="comment-{{ r.id }}">
+                                    <header class="comment-head">
+                                        <strong class="comment-author">
+                                            {{ r.author or 'Deleted user' }}
+                                            {% if r.author_is_admin %}<span class="badge badge-info small">admin</span>{% endif %}
+                                        </strong>
+                                        <span class="muted small comment-date">{{ r.created_at[:16] }}</span>
+                                    </header>
+                                    {% if r.deleted %}
+                                        <p class="comment-body deleted">
+                                            <em>
+                                                {% if r.deleted_by_admin and r.deleted_by != r.user_id %}
+                                                    [removed by an admin]
+                                                {% else %}
+                                                    [removed by the author]
+                                                {% endif %}
+                                            </em>
+                                        </p>
+                                    {% else %}
+                                        <p class="comment-body">{{ r.body }}</p>
+                                    {% endif %}
+                                    {% if current_user and not r.deleted and (current_user.is_admin or current_user.id == r.user_id) %}
+                                        <div class="comment-actions">
+                                            <form method="post" class="inline-delete"
+                                                  action="{{ url_for('delete_comment', comment_id=r.id) }}"
+                                                  onsubmit="return confirm('Delete this comment?');">
+                                                <button type="submit" class="btn btn-sm btn-ghost btn-danger-text">
+                                                    {% if current_user.is_admin and current_user.id != r.user_id %}
+                                                        Delete (admin)
+                                                    {% else %}
+                                                        Delete
+                                                    {% endif %}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="muted">No reviews yet — be the first to share your thoughts!</p>
+    {% endif %}
+</section>
+{% endblock %}

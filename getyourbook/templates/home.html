@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Get Your Book — Discover your next favourite read{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-text">
+            <p class="eyebrow">Online library &amp; bookstore</p>
+            <h1>Borrow, read, and own the books you love.</h1>
+            <p class="lede">Get Your Book is a curated online library where you can browse our catalogue, borrow titles for free, save favourites, and pick up paperback copies in a click.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('books') }}" class="btn btn-primary btn-lg">Browse books</a>
+                {% if not current_user %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-outline btn-lg">Create an account</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">My library</a>
+                {% endif %}
+            </div>
+            <ul class="hero-stats">
+                <li><strong>{{ featured|length }}+</strong><span>Featured titles</span></li>
+                <li><strong>14</strong><span>Day borrow</span></li>
+                <li><strong>24/7</strong><span>Online access</span></li>
+            </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <img src="{{ url_for('static', filename='images/hero.png') }}" alt="">
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <h2>Featured books</h2>
+            <a href="{{ url_for('books') }}" class="link">View all &rarr;</a>
+        </div>
+        <div class="book-grid">
+            {% for book in featured %}
+                {% include "_book_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if genres %}
+<section class="section section-muted">
+    <div class="container">
+        <div class="section-head">
+            <h2>Browse by genre</h2>
+        </div>
+        <div class="chip-row">
+            {% for genre in genres %}
+                <a class="chip" href="{{ url_for('books', genre=genre) }}">{{ genre }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section cta">
+    <div class="container cta-inner">
+        <div>
+            <h2>Need help finding a book?</h2>
+            <p>Send us a message — we love book recommendations.</p>
+        </div>
+        <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">Contact us</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{# Sub-navigation shared by every admin page. Highlights the current section. #}
+<nav class="admin-nav" aria-label="Admin sections">
+    <a class="admin-nav-link {% if active == 'index' %}is-active{% endif %}"
+       href="{{ url_for('admin_index') }}">
+        Overview
+    </a>
+    <a class="admin-nav-link {% if active == 'books' %}is-active{% endif %}"
+       href="{{ url_for('admin_books') }}">
+        Books
+        <span class="admin-nav-count">{{ stats.books }}</span>
+    </a>
+    <a class="admin-nav-link {% if active == 'suggestions' %}is-active{% endif %}"
+       href="{{ url_for('admin_suggestions') }}">
+        Suggestions
+        {% if stats.pending_suggestions %}
+            <span class="admin-nav-count badge-warning">{{ stats.pending_suggestions }} pending</span>
+        {% else %}
+            <span class="admin-nav-count">{{ stats.total_suggestions }}</span>
+        {% endif %}
+    </a>
+</nav>

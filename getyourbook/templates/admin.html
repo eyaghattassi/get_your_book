@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Admin overview — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Admin dashboard</h1>
+        <p>Manage your catalogue, suggestions, users, and transactions.</p>
+    </div>
+</section>
+
+<section class="container section">
+    {% set active = 'index' %}
+    {% include "_admin_nav.html" %}
+</section>
+
+<section class="container section">
+    <div class="stat-grid">
+        <div class="stat-card"><strong>{{ stats.users }}</strong><span>Users</span></div>
+        <div class="stat-card"><strong>{{ stats.books }}</strong><span>Books</span></div>
+        <div class="stat-card"><strong>{{ stats.active_borrowings }}</strong><span>Active borrowings</span></div>
+        <div class="stat-card">
+            <strong>{{ stats.pending_suggestions }}</strong>
+            <span>Pending suggestions</span>
+        </div>
+        <div class="stat-card"><strong>{{ stats.messages }}</strong><span>Messages</span></div>
+    </div>
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>Quick actions</h2>
+    </div>
+    <div class="quick-actions">
+        <a class="btn btn-primary" href="{{ url_for('admin_book_new') }}">+ Add a book</a>
+        <a class="btn btn-outline" href="{{ url_for('admin_books') }}">Manage books</a>
+        <a class="btn btn-outline" href="{{ url_for('admin_suggestions') }}">
+            Review suggestions
+            {% if stats.pending_suggestions %}
+                <span class="badge badge-warning">{{ stats.pending_suggestions }}</span>
+            {% endif %}
+        </a>
+    </div>
+</section>
+
+<section class="container section">
+    <h2>Users</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Username</th><th>Email</th><th>Admin</th><th>Joined</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{% if u.is_admin %}Yes{% else %}No{% endif %}</td>
+                    <td>{{ u.created_at[:10] }}</td>
+                    <td class="row-actions">
+                        <form method="post" action="{{ url_for('admin_toggle_admin', user_id=u.id) }}">
+                            <button class="btn btn-sm btn-outline" type="submit">
+                                {% if u.is_admin %}Revoke admin{% else %}Make admin{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}" onsubmit="return confirm('Delete this user?');">
+                            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="container section">
+    <h2>Recent transactions</h2>
+    {% if transactions %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>User</th><th>Book</th>
+                        <th>Borrowed</th><th>Due</th><th>Returned</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td>{{ t.id }}</td>
+                        <td>{{ t.username }}</td>
+                        <td>{{ t.title }}</td>
+                        <td>{{ t.borrowed_at[:16] }}</td>
+                        <td>{{ t.due_at[:10] }}</td>
+                        <td>{{ t.returned_at[:16] if t.returned_at else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No transactions yet.</p>
+    {% endif %}
+</section>
+
+<section class="container section">
+    <h2>Recent messages</h2>
+    {% if messages %}
+        <div class="message-list">
+            {% for m in messages %}
+                <article class="message-card">
+                    <header>
+                        <strong>{{ m.first_name }} {{ m.last_name }}</strong>
+                        <span class="muted">&lt;{{ m.email }}&gt;</span>
+                        <span class="muted right">{{ m.sent_at[:16] }}</span>
+                    </header>
+                    <p>{{ m.message }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">No messages yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

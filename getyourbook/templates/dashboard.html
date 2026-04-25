@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}My library — Get Your Book{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container head-with-action">
+        <div>
+            <h1>Hi, {{ current_user.username }}</h1>
+            <p>Your borrowings, favorites, and books you've finished — all in one place.</p>
+        </div>
+        <a href="{{ url_for('suggest_book') }}" class="btn btn-primary">+ Suggest a book</a>
+    </div>
+</section>
+
+<section class="container section">
+    <div class="stat-grid">
+        <div class="stat-card"><strong>{{ active|length }}</strong><span>Currently borrowed</span></div>
+        <div class="stat-card"><strong>{{ read|length }}</strong><span>Books read</span></div>
+        <div class="stat-card"><strong>{{ saved|length }}</strong><span>Favorites</span></div>
+        <div class="stat-card"><strong>{{ suggestions|length }}</strong><span>My suggestions</span></div>
+    </div>
+</section>
+
+<section class="container section">
+    <h2>Currently borrowed</h2>
+    {% if active %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Author</th>
+                        <th>Borrowed</th>
+                        <th>Due</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in active %}
+                    <tr>
+                        <td><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td>
+                        <td>{{ b.author }}</td>
+                        <td>{{ b.borrowed_at[:10] }}</td>
+                        <td>{{ b.due_at[:10] }}</td>
+                        <td class="row-actions">
+                            {% if b.read_url %}
+                                <a class="btn btn-sm btn-outline" href="{{ b.read_url }}" target="_blank" rel="noopener">Read</a>
+                            {% endif %}
+                            {% if b.pdf_url %}
+                                <a class="btn btn-sm btn-outline" href="{{ b.pdf_url }}" target="_blank" rel="noopener">PDF</a>
+                            {% endif %}
+                            {% if b.listen_url %}
+                                <a class="btn btn-sm btn-outline" href="{{ b.listen_url }}" target="_blank" rel="noopener">Listen</a>
+                            {% endif %}
+                            <form method="post" action="{{ url_for('return_book', borrowing_id=b.borrowing_id) }}">
+                                <button class="btn btn-sm btn-primary" type="submit">Return</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">You're not borrowing any books right now. <a href="{{ url_for('books') }}">Browse the catalogue</a>.</p>
+    {% endif %}
+</section>
+
+<section class="container section">
+    <h2>&#9733; My favorites</h2>
+    {% if saved %}
+        <div class="book-grid">
+            {% for book in saved %}
+                {% include "_book_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">No favorites yet. Open any book and tap <strong>Add to favorites</strong>.</p>
+    {% endif %}
+</section>
+
+<section class="container section">
+    <h2>&#10003; Books I've read</h2>
+    {% if read %}
+        <div class="book-grid">
+            {% for book in read %}
+                {% include "_book_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Mark a book as read on its detail page and it will appear here.</p>
+    {% endif %}
+</section>
+
+<section class="container section">
+    <div class="section-head">
+        <h2>My suggestions</h2>
+        <a href="{{ url_for('suggest_book') }}" class="btn btn-sm btn-outline">+ Suggest another</a>
+    </div>
+    {% if suggestions %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in suggestions %}
+                    <tr>
+                        <td>
+                            {% if s.created_book_id %}
+                                <a href="{{ url_for('book_detail', book_id=s.created_book_id) }}">{{ s.title }}</a>
+                            {% else %}
+                                {{ s.title }}
+                            {% endif %}
+                        </td>
+                        <td>{{ s.author }}</td>
+                        <td>{{ s.genre or '—' }}</td>
+                        <td>{{ s.created_at[:10] }}</td>
+                        <td>
+                            {% if s.status == 'pending' %}
+                                <span class="badge badge-info">Pending</span>
+                            {% elif s.status == 'approved' %}
+                                <span class="badge badge-success">&#10003; Approved</span>
+                            {% else %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                            {% if s.admin_note %}
+                                <div class="muted small">Note: {{ s.admin_note }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">You haven't suggested any books yet. <a href="{{ url_for('suggest_book') }}">Suggest one</a>.</p>
+    {% endif %}
+</section>
+
+<section class="container section">
+    <h2>Borrowing history</h2>
+    {% if history %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Author</th>
+                        <th>Borrowed</th>
+                        <th>Returned</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in history %}
+                    <tr>
+                        <td><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td>
+                        <td>{{ b.author }}</td>
+                        <td>{{ b.borrowed_at[:10] }}</td>
+                        <td>{{ b.returned_at[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No past borrowings yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

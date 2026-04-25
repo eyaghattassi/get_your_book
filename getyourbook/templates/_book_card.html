@@ -1,0 +1,14 @@
+<article class="book-card">
+    <a class="book-card-cover cover-frame" href="{{ url_for('book_detail', book_id=book.id) }}">
+        {% include "_cover.html" %}
+    </a>
+    <div class="book-card-body">
+        <span class="book-genre">{{ book.genre }}</span>
+        <h3><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h3>
+        <p class="book-author">by {{ book.author }}</p>
+        <div class="book-card-foot">
+            <span class="book-price">${{ '%.2f'|format(book.price) }}</span>
+            <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-sm btn-outline">View</a>
+        </div>
+    </div>
+</article>

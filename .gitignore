@@ -1,0 +1,87 @@
+# =============================================================================
+# Secrets - never commit these
+# =============================================================================
+# Ignore every .env* file (.env, .env.local, .env.backup, .env.production, ...)
+.env*
+# ...but keep the safe-to-commit template that ships with the repo.
+!.env.example
+*.pem
+*.key
+
+# =============================================================================
+# Python
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging / build artefacts
+build/
+dist/
+*.egg-info/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Test / coverage caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# =============================================================================
+# Application runtime data
+# =============================================================================
+# SQLite database created on first run; contains user accounts + hashes.
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Local upload / log folders
+uploads/
+logs/
+*.log
+
+# =============================================================================
+# Editors / IDEs
+# =============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# OS junk
+# =============================================================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# =============================================================================
+# Helper / one-off scripts that aren't part of the app
+# =============================================================================
+_smoke_*.py
+_inspect_*.py
+_create_admin.py
